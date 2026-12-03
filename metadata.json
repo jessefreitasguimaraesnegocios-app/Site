@@ -1,0 +1,6 @@
+{
+  "name": "C&C Transportation",
+  "description": "Private executive transportation, airport transfers, and bespoke chauffeur service in Los Angeles, California.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

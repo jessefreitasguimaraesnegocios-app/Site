@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>/</loc><priority>1.0</priority></url>
+  <url><loc>/about</loc><priority>0.8</priority></url>
+  <url><loc>/airport-transportation</loc><priority>0.9</priority></url>
+  <url><loc>/executive-transportation</loc><priority>0.9</priority></url>
+  <url><loc>/private-aviation</loc><priority>0.9</priority></url>
+  <url><loc>/hourly-chauffeur</loc><priority>0.9</priority></url>
+  <url><loc>/corporate-transportation</loc><priority>0.9</priority></url>
+  <url><loc>/special-events</loc><priority>0.8</priority></url>
+  <url><loc>/long-distance</loc><priority>0.8</priority></url>
+  <url><loc>/fleet</loc><priority>0.9</priority></url>
+  <url><loc>/reviews</loc><priority>0.7</priority></url>
+  <url><loc>/quote</loc><priority>0.9</priority></url>
+  <url><loc>/book</loc><priority>0.9</priority></url>
+  <url><loc>/contact</loc><priority>0.8</priority></url>
+</urlset>

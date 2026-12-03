@@ -1,0 +1,371 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator account linked to Firebase Authentication.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "dispatcher", "finance"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "role", "active", "createdAt"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Fleet vehicle available for executive transportation and chauffeur services.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["sedan", "suv", "sprinter", "specialty"] },
+        "passengerCapacity": { "type": "integer" },
+        "luggageCapacity": { "type": "integer" },
+        "hourlyRateCents": { "type": "integer" },
+        "baseTransferRateCents": { "type": "integer" },
+        "perMileRateCents": { "type": "integer" },
+        "minimumHours": { "type": "integer" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "amenities": { "type": "array" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "availabilityStatus": { "type": "string", "enum": ["available", "assigned", "maintenance"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "passengerCapacity", "luggageCapacity", "hourlyRateCents", "baseTransferRateCents", "perMileRateCents", "description", "imageUrl", "availabilityStatus", "active", "createdAt", "updatedAt"]
+    },
+    "BookingRequest": {
+      "title": "BookingRequest",
+      "description": "Customer reservation or quote request submitted online or manually by an administrator.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "pattern": "^CC-[0-9]{4}-[A-Z0-9]{4,8}$", "maxLength": 24 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 40 },
+        "pickupAddress": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "destinationAddress": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "pickupDate": { "type": "string", "maxLength": 20 },
+        "pickupTime": { "type": "string", "maxLength": 20 },
+        "passengers": { "type": "integer" },
+        "luggage": { "type": "integer" },
+        "serviceType": {
+          "type": "string",
+          "enum": [
+            "Airport Transfer",
+            "Point-to-Point",
+            "Hourly Chauffeur",
+            "Corporate Transportation",
+            "Private Aviation",
+            "Special Events",
+            "Long Distance"
+          ]
+        },
+        "preferredVehicleCategory": { "type": "string", "maxLength": 60 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "driverId": { "type": "string", "maxLength": 128 },
+        "affiliateId": { "type": "string", "maxLength": 128 },
+        "airline": { "type": "string", "maxLength": 80 },
+        "flightNumber": { "type": "string", "maxLength": 40 },
+        "additionalStops": { "type": "array" },
+        "tripMode": { "type": "string", "enum": ["one_way", "round_trip"] },
+        "returnDate": { "type": "string", "maxLength": 20 },
+        "returnTime": { "type": "string", "maxLength": 20 },
+        "specialInstructions": { "type": "string", "maxLength": 1500 },
+        "estimatedMiles": { "type": "number" },
+        "estimatedMinutes": { "type": "integer" },
+        "quotedTotalCents": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["pending_review", "quoted", "confirmed", "in_progress", "completed", "cancelled", "rejected"]
+        },
+        "source": { "type": "string", "enum": ["web_booking", "web_quote", "admin_manual", "preview_sample"] },
+        "adminNotes": { "type": "string", "maxLength": 2000 },
+        "isSampleData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceCode", "fullName", "email", "phone", "pickupAddress", "destinationAddress", "pickupDate", "pickupTime", "passengers", "luggage", "serviceType", "tripMode", "status", "source", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer profile and spending history managed by administrators.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "company": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "totalSpentCents": { "type": "integer" },
+        "bookingCount": { "type": "integer" },
+        "isSampleData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "phone", "totalSpentCents", "bookingCount", "createdAt", "updatedAt"]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "Detailed pricing proposal prepared by an administrator for a customer request.",
+      "type": "object",
+      "properties": {
+        "quoteNumber": { "type": "string", "maxLength": 32 },
+        "bookingRequestId": { "type": "string", "maxLength": 128 },
+        "shareToken": { "type": "string", "minLength": 12, "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "serviceType": { "type": "string", "maxLength": 80 },
+        "vehicleName": { "type": "string", "maxLength": 120 },
+        "pickupSummary": { "type": "string", "maxLength": 300 },
+        "destinationSummary": { "type": "string", "maxLength": 300 },
+        "pickupDate": { "type": "string", "maxLength": 20 },
+        "pickupTime": { "type": "string", "maxLength": 20 },
+        "baseFareCents": { "type": "integer" },
+        "extraStopsCents": { "type": "integer" },
+        "additionalFeesCents": { "type": "integer" },
+        "additionalFeesLabel": { "type": "string", "maxLength": 200 },
+        "totalCents": { "type": "integer" },
+        "clientNotes": { "type": "string", "maxLength": 1500 },
+        "internalNotes": { "type": "string", "maxLength": 1500 },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["draft", "sent", "accepted", "declined", "expired", "converted"] },
+        "isSampleData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quoteNumber", "shareToken", "customerName", "customerEmail", "serviceType", "pickupSummary", "destinationSummary", "pickupDate", "pickupTime", "baseFareCents", "extraStopsCents", "additionalFeesCents", "totalCents", "expiresAt", "status", "createdAt", "updatedAt"]
+    },
+    "PublicQuote": {
+      "title": "PublicQuote",
+      "description": "Shareable non-PII quote summary accessible by shareToken for customer review and acceptance.",
+      "type": "object",
+      "properties": {
+        "quoteId": { "type": "string", "maxLength": 128 },
+        "quoteNumber": { "type": "string", "maxLength": 32 },
+        "customerFirstName": { "type": "string", "maxLength": 80 },
+        "serviceType": { "type": "string", "maxLength": 80 },
+        "vehicleName": { "type": "string", "maxLength": 120 },
+        "serviceDescription": { "type": "string", "maxLength": 600 },
+        "pickupArea": { "type": "string", "maxLength": 200 },
+        "destinationArea": { "type": "string", "maxLength": 200 },
+        "pickupDate": { "type": "string", "maxLength": 20 },
+        "pickupTime": { "type": "string", "maxLength": 20 },
+        "baseFareCents": { "type": "integer" },
+        "extraStopsCents": { "type": "integer" },
+        "additionalFeesCents": { "type": "integer" },
+        "additionalFeesLabel": { "type": "string", "maxLength": 200 },
+        "totalCents": { "type": "integer" },
+        "clientNotes": { "type": "string", "maxLength": 1500 },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["sent", "accepted", "declined", "expired", "converted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quoteId", "quoteNumber", "customerFirstName", "serviceType", "pickupArea", "destinationArea", "pickupDate", "pickupTime", "baseFareCents", "extraStopsCents", "additionalFeesCents", "totalCents", "expiresAt", "status", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Manual payment ledger entry (Chase Business, Zelle, Wire, Check) without storing card details.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "referenceCode": { "type": "string", "maxLength": 32 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "invoiceReference": { "type": "string", "maxLength": 80 },
+        "amountPaidCents": { "type": "integer" },
+        "outstandingBalanceCents": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["chase_ach", "chase_wire", "chase_zelle", "check", "corporate_invoice", "terminal"] },
+        "status": { "type": "string", "enum": ["paid", "partial", "pending", "refunded"] },
+        "paymentDate": { "type": "string", "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "isSampleData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceCode", "customerName", "invoiceReference", "amountPaidCents", "outstandingBalanceCents", "paymentMethod", "status", "paymentDate", "createdAt", "updatedAt"]
+    },
+    "TripExpense": {
+      "title": "TripExpense",
+      "description": "Operational expense linked to a reservation or fleet overhead.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "referenceCode": { "type": "string", "maxLength": 32 },
+        "category": { "type": "string", "enum": ["fuel", "airport_fee", "toll", "driver_payout", "affiliate_payout", "maintenance", "other"] },
+        "amountCents": { "type": "integer" },
+        "description": { "type": "string", "maxLength": 300 },
+        "expenseDate": { "type": "string", "maxLength": 30 },
+        "isSampleData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "amountCents", "description", "expenseDate", "createdAt"]
+    },
+    "Driver": {
+      "title": "Driver",
+      "description": "Chauffeur profile prepared for multi-driver dispatch and commission tracking.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "licenseClass": { "type": "string", "maxLength": 60 },
+        "commissionPercent": { "type": "number" },
+        "assignedVehicleId": { "type": "string", "maxLength": 128 },
+        "availabilityStatus": { "type": "string", "enum": ["available", "on_trip", "off_duty"] },
+        "active": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "phone", "commissionPercent", "availabilityStatus", "active", "createdAt", "updatedAt"]
+    },
+    "AffiliatePartner": {
+      "title": "AffiliatePartner",
+      "description": "Partner transportation company for overflow dispatch and affiliate revenue tracking.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "maxLength": 140 },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "serviceRegion": { "type": "string", "maxLength": 140 },
+        "revenueSharePercent": { "type": "number" },
+        "active": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyName", "contactName", "email", "phone", "serviceRegion", "revenueSharePercent", "active", "createdAt", "updatedAt"]
+    },
+    "CustomerReview": {
+      "title": "CustomerReview",
+      "description": "Verified customer feedback submitted and approved by administrators.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string", "maxLength": 100 },
+        "clientRole": { "type": "string", "maxLength": 120 },
+        "serviceType": { "type": "string", "maxLength": 80 },
+        "quote": { "type": "string", "maxLength": 1000 },
+        "rating": { "type": "integer" },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientName", "serviceType", "quote", "rating", "approved", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Public inquiry submitted through the Contact Us form.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "replied", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "subject", "message", "status", "createdAt"]
+    },
+    "NotificationLog": {
+      "title": "NotificationLog",
+      "description": "Administrative alert and integration dispatch log (Email, SMS, WhatsApp, Calendar).",
+      "type": "object",
+      "properties": {
+        "eventType": { "type": "string", "enum": ["new_booking", "new_quote", "booking_approved", "booking_cancelled", "upcoming_trip", "pending_payment"] },
+        "channel": { "type": "string", "enum": ["dashboard", "email", "sms", "whatsapp", "google_calendar"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "relatedId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventType", "channel", "title", "summary", "read", "createdAt"]
+    },
+    "CompanySettings": {
+      "title": "CompanySettings",
+      "description": "Business configuration, pricing defaults, service areas, and integration toggles.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "dispatchEmail": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 120 },
+        "serviceAreas": { "type": "array" },
+        "operatingHours": { "type": "string", "maxLength": 120 },
+        "chasePaymentInstructions": { "type": "string", "maxLength": 1000 },
+        "emailNotificationsEnabled": { "type": "boolean" },
+        "smsNotificationsEnabled": { "type": "boolean" },
+        "whatsappNotificationsEnabled": { "type": "boolean" },
+        "googleCalendarSyncEnabled": { "type": "boolean" },
+        "ga4MeasurementId": { "type": "string", "maxLength": 60 },
+        "metaPixelId": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyName", "phone", "dispatchEmail", "city", "operatingHours", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator accounts."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "Fleet vehicle catalog. Active vehicles are publicly readable; all writes require admin authorization."
+    },
+    "/booking_requests/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingRequest" },
+      "description": "Customer reservation requests. Public create permitted with strict schema validation; reads and updates restricted to administrators."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer CRM records restricted to administrators."
+    },
+    "/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/Quote" },
+      "description": "Internal administrator quote records."
+    },
+    "/public_quotes/{shareToken}": {
+      "schema": { "$ref": "#/entities/PublicQuote" },
+      "description": "Non-PII shareable quote proposals readable by shareToken and transitionable between sent and accepted/declined."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Manual payment tracking records (Chase Business, Zelle, Wire, Check)."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/TripExpense" },
+      "description": "Trip and fleet expense ledger restricted to administrators."
+    },
+    "/drivers/{driverId}": {
+      "schema": { "$ref": "#/entities/Driver" },
+      "description": "Chauffeur profiles and availability restricted to administrators."
+    },
+    "/affiliates/{affiliateId}": {
+      "schema": { "$ref": "#/entities/AffiliatePartner" },
+      "description": "Affiliate partner companies restricted to administrators."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CustomerReview" },
+      "description": "Customer testimonials. Only admin-approved reviews are publicly readable."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Public contact form submissions. Public create only; admin read/manage."
+    },
+    "/notification_logs/{logId}": {
+      "schema": { "$ref": "#/entities/NotificationLog" },
+      "description": "Administrative alert logs."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CompanySettings" },
+      "description": "Company configuration and public contact details."
+    }
+  }
+}
