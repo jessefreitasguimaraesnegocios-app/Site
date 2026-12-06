@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { CheckCircle2, Plus, Trash2, ShieldCheck } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, Moon, Plus, ShieldCheck, Sun, Trash2 } from 'lucide-react';
 import { submitBookingRequest } from '../services/firestoreService.ts';
 import type { RouteMetrics, ServiceType, Vehicle } from '../types/index.ts';
 import {
@@ -8,6 +8,7 @@ import {
   formatUSTime,
   getTodayLADateString,
 } from '../utils/format.ts';
+import { FreeAddressInput } from '../components/maps/FreeAddressInput.tsx';
 import { AddressAutocompleteInput } from '../components/maps/AddressAutocompleteInput.tsx';
 import { RoutePreviewMap } from '../components/maps/RoutePreviewMap.tsx';
 
@@ -68,6 +69,30 @@ export function BookingPage({
   const [returnTime, setReturnTime] = useState('');
   const [specialInstructions, setSpecialInstructions] = useState('');
   const [routeMetrics, setRouteMetrics] = useState<RouteMetrics | null>(null);
+  const [embeddedDirections, setEmbeddedDirections] = useState('');
+  const [darkMap, setDarkMap] = useState(false);
+  const origin = pickupAddress.trim();
+  const destination = destinationAddress.trim();
+  const hasAddresses = origin.length >= 3 && destination.length >= 3;
+  const stopAddresses = additionalStops.map((stop) => stop.trim()).filter(Boolean);
+
+  useEffect(() => {
+    if (mapsEnabled || !hasAddresses) {
+      setEmbeddedDirections('');
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams({
+        saddr: origin,
+        daddr: destination,
+        dirflg: 'd',
+        output: 'embed',
+        hl: 'en',
+      });
+      setEmbeddedDirections('https://www.google.com/maps?' + params);
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [mapsEnabled, hasAddresses, origin, destination]);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -413,34 +438,22 @@ export function BookingPage({
                 </>
               ) : (
                 <>
-                  <div>
-                    <label htmlFor="b-pickup-plain" className="block text-xs font-medium text-neutral-300 mb-1.5">
-                      Pickup Address <span className="text-[#C5A059]">*</span>
-                    </label>
-                    <input
-                      id="b-pickup-plain"
-                      type="text"
-                      required
-                      value={pickupAddress}
-                      onChange={(e) => setPickupAddress(e.target.value)}
-                      placeholder="LAX Terminal, hotel, or Los Angeles street address"
-                      className="w-full bg-[#0B0B0D] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C5A059]"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="b-dest-plain" className="block text-xs font-medium text-neutral-300 mb-1.5">
-                      Destination Address <span className="text-[#C5A059]">*</span>
-                    </label>
-                    <input
-                      id="b-dest-plain"
-                      type="text"
-                      required
-                      value={destinationAddress}
-                      onChange={(e) => setDestinationAddress(e.target.value)}
-                      placeholder="Destination address, airport, or FBO terminal"
-                      className="w-full bg-[#0B0B0D] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C5A059]"
-                    />
-                  </div>
+                  <FreeAddressInput
+                    id="b-pickup"
+                    label="Pickup Address"
+                    required
+                    value={pickupAddress}
+                    placeholder="LAX Terminal, hotel, or Los Angeles street address"
+                    onChange={setPickupAddress}
+                  />
+                  <FreeAddressInput
+                    id="b-destination"
+                    label="Destination Address"
+                    required
+                    value={destinationAddress}
+                    placeholder="Destination address, airport, or FBO terminal"
+                    onChange={setDestinationAddress}
+                  />
                 </>
               )}
 
@@ -464,14 +477,16 @@ export function BookingPage({
                 {additionalStops.length > 0 && (
                   <div className="space-y-2.5">
                     {additionalStops.map((stop, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={stop}
-                          onChange={(e) => updateStop(idx, e.target.value)}
-                          placeholder={`Intermediate Stop ${idx + 1} address`}
-                          className="flex-1 bg-[#0B0B0D] border border-white/15 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#C5A059]"
-                        />
+                      <div key={idx} className="flex items-end gap-2">
+                        <div className="flex-1 min-w-0">
+                          <FreeAddressInput
+                            id={`b-stop-${idx}`}
+                            label={`Stop ${idx + 1}`}
+                            value={stop}
+                            placeholder="Street address, hotel, or terminal"
+                            onChange={(value) => updateStop(idx, value)}
+                          />
+                        </div>
                         <button
                           type="button"
                           onClick={() => removeStop(idx)}
@@ -680,9 +695,50 @@ export function BookingPage({
                   onRouteCalculated={setRouteMetrics}
                 />
               ) : (
-                <div className="border border-white/10 bg-[#121317] p-6 text-xs text-neutral-400">
-                  Route distance and drive duration will be verified by Los Angeles dispatch upon
-                  submission.
+                <div className="border border-white/10 bg-[#121317]">
+                  <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2">
+                    <span className="text-xs font-medium text-neutral-300">Map appearance</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={darkMap}
+                      aria-label="Dark map"
+                      onClick={() => setDarkMap((current) => !current)}
+                      className="inline-flex items-center gap-1.5 rounded border border-white/15 px-2.5 py-1.5 text-xs text-neutral-200 hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-[#C5A059]"
+                    >
+                      {darkMap ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
+                      {darkMap ? 'Dark' : 'Light'}
+                    </button>
+                  </div>
+                  <iframe
+                    title={hasAddresses && embeddedDirections ? 'Driving route in Google Maps' : 'Google Maps of Los Angeles'}
+                    src={(hasAddresses && embeddedDirections) || 'https://www.google.com/maps?q=Los+Angeles,+CA&z=11&output=embed&hl=en'}
+                    loading="lazy"
+                    allowFullScreen
+                    className={`block h-64 w-full border-0 sm:h-72 ${
+                      darkMap ? '[filter:invert(0.88)_hue-rotate(180deg)_saturate(0.85)_contrast(1.08)]' : ''
+                    }`}
+                  />
+                  <div className="border-t border-white/10 p-4 text-xs text-neutral-300">
+                    {hasAddresses ? (
+                      <a
+                        href={`https://www.google.com/maps/dir/?${new URLSearchParams({
+                          api: '1',
+                          origin,
+                          destination,
+                          travelmode: 'driving',
+                          ...(stopAddresses.length ? { waypoints: stopAddresses.join('|') } : {}),
+                        })}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-[#C5A059] hover:underline"
+                      >
+                        View driving directions in Google Maps
+                      </a>
+                    ) : (
+                      <p>Enter pickup and destination addresses to preview the route.</p>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -717,7 +773,9 @@ export function BookingPage({
                     <span className="font-mono-tabular text-white">
                       {routeMetrics
                         ? `${routeMetrics.miles.toFixed(1)} mi (${formatDurationMinutes(routeMetrics.minutes)})`
-                        : 'Pending addresses'}
+                        : !mapsEnabled && hasAddresses
+                          ? 'See route map'
+                          : 'Pending addresses'}
                     </span>
                   </div>
                 </div>
