@@ -1,0 +1,152 @@
+.dispatch-admin,
+.dispatch-login {
+  --dispatch-ink: #182a28;
+  --dispatch-accent: #dce9c0;
+  --dispatch-rail: #162a28;
+  --dispatch-line: #e0e6de;
+  color: var(--dispatch-ink);
+  background: #f4f6f1;
+}
+
+.dispatch-rail { background: var(--dispatch-rail); }
+.dispatch-header {
+  background: #fff;
+  border-bottom: 1px solid var(--dispatch-line);
+  gap: 0.5rem;
+}
+
+.dispatch-nav-item {
+  min-height: 44px;
+  border-radius: 12px;
+}
+.dispatch-nav-item[aria-current="page"] {
+  color: var(--dispatch-ink);
+  background: var(--dispatch-accent);
+}
+.dispatch-nav-item[aria-current="page"] > span:last-child { color: inherit; }
+.dispatch-icon-button {
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+}
+.dispatch-icon-button:hover { background: #e8eee6; color: var(--dispatch-ink); }
+.dispatch-quick-access { background: #fff; border-bottom: 1px solid var(--dispatch-line); }
+.dispatch-quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  gap: 0.2rem;
+  border-radius: 10px;
+  padding: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.dispatch-quick-item[aria-current="page"] { background: var(--dispatch-accent); }
+.dispatch-quick-item:focus-visible { outline: 2px solid #54816c; outline-offset: -2px; }
+
+.dispatch-workspace :is(.bg-white.border, .bg-neutral-50.border) {
+  border-radius: 18px;
+  border-color: var(--dispatch-line);
+}
+.dispatch-workspace :is(h2, h3, h4).font-display {
+  font-family: inherit;
+  letter-spacing: -0.025em;
+}
+.dispatch-workspace :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  min-height: 42px;
+  max-width: 100%;
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+.dispatch-workspace :is(button, a).border {
+  min-height: 42px;
+  border-radius: 999px;
+}
+.dispatch-workspace button[class*="bg-[#0B0B0D]"] {
+  min-height: 42px;
+  border-radius: 999px;
+  background: #254541;
+  border-color: #254541;
+}
+.dispatch-workspace button[class*="bg-[#0B0B0D]"]:hover { background: #18332f; }
+.dispatch-workspace :is(button, a, input, select, textarea):focus-visible,
+.dispatch-rail button:focus-visible,
+.dispatch-header button:focus-visible,
+.dispatch-login button:focus-visible {
+  outline: 2px solid #54816c;
+  outline-offset: 2px;
+}
+.dispatch-workspace table { min-width: 36rem; }
+.dispatch-workspace :is(th, td) { padding-block: 0.8rem; font-size: 0.8125rem; }
+.dispatch-workspace thead { background: #f2f5ef; }
+.dispatch-workspace tbody tr:hover { background: #f7f9f5; }
+.dispatch-workspace div[class*="border-b border-neutral-200"] > h2 {
+  font-size: 1rem;
+  letter-spacing: -0.015em;
+}
+.dispatch-status {
+  background: #edf1eb;
+  border-radius: 999px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.6875rem;
+}
+
+.dispatch-feature, .dispatch-login-card {
+  color: #fff;
+  background: radial-gradient(ellipse at 90% 0%, #39645b, transparent 65%), #203b37;
+  border-radius: 24px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.dispatch-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff20;
+}
+.dispatch-feature-value {
+  font-size: clamp(3rem, 6vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.07em;
+  font-variant-numeric: tabular-nums;
+}
+.dispatch-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  color: var(--dispatch-ink);
+  background: var(--dispatch-accent);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.dispatch-primary:hover { background: #c9ddaa; }
+.dispatch-metric {
+  min-width: 0;
+  padding: clamp(0.75rem, 2vw, 1.15rem);
+  border: 1px solid var(--dispatch-line);
+  border-radius: 18px;
+  text-align: left;
+  background: #fff;
+}
+.dispatch-metric:hover { background: #edf3e8; border-color: #a9bfaa; }
+.dispatch-trip-route {
+  padding: 0.85rem;
+  border-radius: 12px;
+  background: #eef3eb;
+}
+.dispatch-trip-navigation {
+  color: #28483f;
+  background: #e8f0e3;
+}
+.dispatch-login { background: radial-gradient(ellipse at 50% 0%, #e1eadb, transparent 65%), #f4f6f1; }
+.dispatch-login-card { padding: clamp(1.5rem, 5vw, 2.75rem); }

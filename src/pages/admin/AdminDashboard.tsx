@@ -17,6 +17,8 @@ import {
   Users,
   X,
   ArrowLeft,
+  ArrowUpRight,
+  CircleDollarSign,
 } from 'lucide-react';
 import {
   auth,
@@ -55,6 +57,7 @@ import {
 } from '../../utils/format.ts';
 import { BookingsPanel, QuotesPanel } from './AdminBookingsAndQuotes.tsx';
 import { CustomersPanel, FinancialsPanel } from './AdminFinancialsAndCrm.tsx';
+import './admin.css';
 import { DriverTripsPanel } from './DriverTripsPanel.tsx';
 import {
   CalendarNotificationsPanel,
@@ -303,25 +306,25 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#0B0B0D] text-white flex items-center justify-center">
-        <p className="text-sm text-neutral-400">Verifying administrator session...</p>
+      <div className="dispatch-login min-h-screen flex items-center justify-center">
+        <p className="text-sm text-[#435a54]">Verifying administrator session...</p>
       </div>
     );
   }
 
   if (!user || !isAuthorized) {
     return (
-      <div className="min-h-screen bg-[#0B0B0D] text-white flex flex-col items-center justify-center px-6 py-16">
-        <div className="w-full max-w-md bg-[#121317] border border-white/10 p-8 md:p-10">
+      <div className="dispatch-login min-h-screen flex flex-col items-center justify-center px-6 py-16">
+        <div className="dispatch-login-card w-full max-w-md">
           <div className="flex items-center gap-2.5 text-[#C5A059] mb-4">
             <ShieldCheck className="w-5 h-5" />
             <span className="text-xs uppercase tracking-[0.2em]">Restricted Dispatch Access</span>
           </div>
 
-          <h1 className="font-display text-3xl font-semibold text-white mb-2">
+          <h1 className="text-3xl font-bold tracking-tight text-white mb-3">
             C&amp;C Administrator Portal
           </h1>
-          <p className="text-sm text-neutral-400 leading-relaxed mb-8">
+          <p className="text-sm text-[#dbe8e1] leading-relaxed mb-8">
             Sign in with your authorized Google administrator account to manage reservations,
             quotes, client profiles, fleet availability, and Chase Business financials.
           </p>
@@ -336,7 +339,7 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
             <button
               type="button"
               onClick={() => void handleGoogleLogin()}
-              className="w-full py-3.5 bg-[#C5A059] text-[#0B0B0D] text-sm font-semibold hover:bg-[#D6B676] transition-colors"
+              className="dispatch-primary w-full"
             >
               Sign In with Google
             </button>
@@ -369,15 +372,15 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F4F0] text-[#111216] flex">
+    <div className="dispatch-admin min-h-screen flex">
       {/* Desktop Obsidian Sidebar */}
-      <aside className="hidden lg:flex lg:w-[260px] lg:flex-col lg:fixed lg:inset-y-0 bg-[#0B0B0D] text-white border-r border-white/10">
+      <aside className="dispatch-rail hidden lg:flex lg:w-[248px] lg:flex-col lg:fixed lg:inset-y-0 text-white">
         <div className="px-6 py-6 border-b border-white/10">
-          <p className="font-display text-2xl font-semibold text-white">C&amp;C Dispatch</p>
+          <p className="text-xl font-bold tracking-tight text-white">C&amp;C Dispatch</p>
           <p className="text-[11px] text-[#C5A059] mt-0.5 truncate">{user.email}</p>
         </div>
 
-        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+        <nav aria-label="Dispatch sections" className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -386,7 +389,8 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-medium transition-colors ${
+                aria-current={active ? 'page' : undefined}
+                className={`dispatch-nav-item w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium transition-colors ${
                   active
                     ? 'bg-white/10 text-[#C5A059]'
                     : 'text-neutral-300 hover:bg-white/5 hover:text-white'
@@ -429,18 +433,19 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="w-72 bg-[#0B0B0D] text-white flex flex-col h-full">
+          <div className="dispatch-rail w-72 max-w-[85vw] text-white flex flex-col h-full">
             <div className="px-5 py-5 border-b border-white/10 flex items-center justify-between">
-              <p className="font-display text-xl font-semibold">C&amp;C Dispatch</p>
+              <p className="text-xl font-bold tracking-tight">C&amp;C Dispatch</p>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-neutral-400 hover:text-white"
+                aria-label="Close dispatch menu"
+                className="dispatch-icon-button inline-flex text-neutral-400 hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+            <nav aria-label="Dispatch sections" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -452,7 +457,8 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
                       setActiveTab(item.id);
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-medium ${
+                    aria-current={active ? 'page' : undefined}
+                    className={`dispatch-nav-item w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium ${
                       active ? 'bg-white/10 text-[#C5A059]' : 'text-neutral-300'
                     }`}
                   >
@@ -490,18 +496,18 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-[260px] flex flex-col min-w-0">
-        <header className="bg-white border-b border-neutral-200 px-6 h-16 flex items-center justify-between sticky top-0 z-30">
+      <div className="flex-1 lg:pl-[248px] flex flex-col min-w-0">
+        <header className="dispatch-header px-4 sm:px-7 h-16 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 border border-neutral-300 text-[#111216]"
+              className="dispatch-icon-button inline-flex lg:hidden text-[#152723]"
               aria-label="Open dispatch menu"
             >
               <Menu className="w-4 h-4" />
             </button>
-            <h1 className="font-display text-2xl font-semibold text-[#111216]">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#152723]">
               {navItems.find((n) => n.id === activeTab)?.label}
             </h1>
           </div>
@@ -510,8 +516,8 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
             <button
               type="button"
               onClick={() => setActiveTab('calendar')}
-              className="relative p-2 border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
-              title="Dispatch Alerts"
+              className="dispatch-icon-button relative inline-flex text-[#152723]"
+              aria-label="Dispatch alerts"
             >
               <Bell className="w-4 h-4" />
               {unreadAlerts > 0 && (
@@ -524,8 +530,9 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
             <button
               type="button"
               disabled={loadingData}
+              aria-label="Refresh dashboard"
               onClick={() => void loadAllAdminData()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-neutral-300 bg-white text-xs font-medium text-[#111216] hover:bg-neutral-50"
+              className="dispatch-icon-button inline-flex items-center gap-2 px-3 text-sm font-semibold text-[#152723]"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -533,62 +540,71 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
           </div>
         </header>
 
-        <main className="p-6 md:p-8 max-w-7xl w-full mx-auto space-y-8">
+        <nav aria-label="Quick access" className="dispatch-quick-access grid grid-cols-4 gap-1 p-2 lg:hidden">
+          {navItems.filter(({ id }) => ['overview', 'bookings', 'driver-trips', 'quotes'].includes(id)).map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={activeTab === id ? 'page' : undefined}
+              className="dispatch-quick-item"
+              onClick={() => {
+                setActiveTab(id);
+                window.scrollTo(0, 0);
+              }}
+            >
+              <Icon size={17} aria-hidden="true" />
+              <span>{id === 'driver-trips' ? 'Trips' : label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <main className={`p-4 sm:p-7 xl:p-9 max-w-7xl w-full mx-auto space-y-7 ${activeTab === 'settings' ? '' : 'dispatch-workspace'}`}>
           {activeTab === 'overview' && (
             <div className="space-y-8">
-              {/* 6 Required KPI Cards */}
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-                <div className="bg-white border border-neutral-200 p-5">
-                  <span className="text-xs text-neutral-500">Total Bookings</span>
-                  <p className="font-mono-tabular text-3xl font-semibold text-[#111216] mt-1">
-                    {kpis.totalBookings}
-                  </p>
+              <section aria-label="Dispatch at a glance" className="grid gap-4 xl:grid-cols-12">
+                <div className="dispatch-feature xl:col-span-7">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="dispatch-feature-icon"><Navigation size={20} aria-hidden="true" /></span>
+                    <span className="text-sm text-[#dbe8e1]">{formatUSDate(getTodayLADateString())} · Pacific</span>
+                  </div>
+                  <div className="my-6">
+                    <h2 className="text-sm font-semibold text-[#dbe8e1]">Today's bookings</h2>
+                    <p className="dispatch-feature-value">{kpis.todaysBookings}</p>
+                    <p className="mt-2 text-sm text-[#dbe8e1]">{kpis.confirmedRes} confirmed or in progress across all dates</p>
+                  </div>
+                  <button type="button" className="dispatch-primary" onClick={() => setActiveTab('driver-trips')}>
+                    Open driver trips <ArrowUpRight size={16} aria-hidden="true" />
+                  </button>
                 </div>
-                <div className="bg-white border border-neutral-200 p-5">
-                  <span className="text-xs text-neutral-500">Today&apos;s Bookings</span>
-                  <p className="font-mono-tabular text-3xl font-semibold text-[#111216] mt-1">
-                    {kpis.todaysBookings}
-                  </p>
+                <div className="grid grid-cols-2 gap-3 xl:col-span-5">
+                  {[
+                    { label: 'Total bookings', value: kpis.totalBookings, icon: FileText, tab: 'bookings' as const },
+                    { label: 'Pending quote requests', value: kpis.pendingQuotes, icon: Calendar, tab: 'bookings' as const },
+                    { label: 'Monthly revenue', value: formatCurrencyCents(kpis.monthlyRevenueCents), icon: CircleDollarSign, tab: 'financials' as const },
+                    { label: 'Pending payments', value: formatCurrencyCents(kpis.pendingPaymentsCents), icon: CreditCard, tab: 'financials' as const },
+                  ].map(({ label, value, icon: Icon, tab }) => (
+                    <button key={label} type="button" className="dispatch-metric" onClick={() => setActiveTab(tab)}>
+                      <span className="flex items-center justify-between gap-2"><Icon size={18} aria-hidden="true" /><ArrowUpRight size={14} aria-hidden="true" /></span>
+                      <span className="block mt-3 text-sm leading-tight">{label}</span>
+                      <strong className="block mt-1 text-xl sm:text-2xl tabular-nums tracking-tight break-words">{value}</strong>
+                    </button>
+                  ))}
                 </div>
-                <div className="bg-white border border-neutral-200 p-5">
-                  <span className="text-xs text-neutral-500">Pending Quote Requests</span>
-                  <p className="font-mono-tabular text-3xl font-semibold text-amber-700 mt-1">
-                    {kpis.pendingQuotes}
-                  </p>
-                </div>
-                <div className="bg-white border border-neutral-200 p-5">
-                  <span className="text-xs text-neutral-500">Confirmed Reservations</span>
-                  <p className="font-mono-tabular text-3xl font-semibold text-emerald-700 mt-1">
-                    {kpis.confirmedRes}
-                  </p>
-                </div>
-                <div className="bg-white border border-neutral-200 p-5">
-                  <span className="text-xs text-neutral-500">Monthly Revenue</span>
-                  <p className="font-mono-tabular text-3xl font-semibold text-[#111216] mt-1">
-                    {formatCurrencyCents(kpis.monthlyRevenueCents)}
-                  </p>
-                </div>
-                <div className="bg-white border border-neutral-200 p-5">
-                  <span className="text-xs text-neutral-500">Pending Payments</span>
-                  <p className="font-mono-tabular text-3xl font-semibold text-[#8C6D32] mt-1">
-                    {formatCurrencyCents(kpis.pendingPaymentsCents)}
-                  </p>
-                </div>
-              </div>
+              </section>
 
               {/* Recent Requests & Alerts Split */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-7 bg-white border border-neutral-200">
-                  <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
+                  <div className="px-5 py-4 border-b border-neutral-200 flex flex-wrap gap-2 items-center justify-between">
                     <h2 className="text-sm font-semibold text-[#111216]">
-                      Recent Reservation &amp; Quote Requests
+                      Recent requests
                     </h2>
                     <button
                       type="button"
                       onClick={() => setActiveTab('bookings')}
-                      className="text-xs text-[#8C6D32] font-medium hover:underline"
+                      className="text-sm text-[#254541] font-semibold hover:underline"
                     >
-                      Manage All &rarr;
+                      View bookings
                     </button>
                   </div>
 
@@ -617,7 +633,7 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
                             </p>
                           </div>
                           <span
-                            className={`font-semibold shrink-0 ${
+                            className={`dispatch-status font-semibold shrink-0 ${
                               b.status === 'pending_review'
                                 ? 'text-amber-700'
                                 : b.status === 'confirmed'
@@ -635,12 +651,12 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
 
                 <div className="lg:col-span-5 space-y-6">
                   <div className="bg-white border border-neutral-200">
-                    <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
+                    <div className="px-5 py-4 border-b border-neutral-200 flex flex-wrap gap-2 items-center justify-between">
                       <h2 className="text-sm font-semibold text-[#111216]">Dispatch Alerts</h2>
                       <button
                         type="button"
                         onClick={() => setActiveTab('calendar')}
-                        className="text-xs text-[#8C6D32] font-medium hover:underline"
+                        className="text-sm text-[#254541] font-semibold hover:underline"
                       >
                         View All
                       </button>
@@ -662,10 +678,10 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
                   </div>
 
                   {/* Explicit Development Preview Sample Toggle */}
-                  <div className="bg-white border border-neutral-200 p-5 space-y-3">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-700">
+                  <details className="bg-white border border-neutral-200 p-5 space-y-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-neutral-700">
                       Development Preview Data
-                    </h2>
+                    </summary>
                     <p className="text-xs text-neutral-500 leading-relaxed">
                       Optionally populate sample records flagged with{' '}
                       <code className="font-mono-tabular">isSampleData: true</code> to test quotes,
@@ -698,7 +714,7 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
                     {actionError && (
                       <p className="text-xs text-red-700 pt-1 break-words">{actionError}</p>
                     )}
-                  </div>
+                  </details>
                 </div>
               </div>
             </div>
