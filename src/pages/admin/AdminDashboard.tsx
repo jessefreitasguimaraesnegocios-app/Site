@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Navigation,
   RefreshCw,
   Settings,
   ShieldCheck,
@@ -54,6 +55,7 @@ import {
 } from '../../utils/format.ts';
 import { BookingsPanel, QuotesPanel } from './AdminBookingsAndQuotes.tsx';
 import { CustomersPanel, FinancialsPanel } from './AdminFinancialsAndCrm.tsx';
+import { DriverTripsPanel } from './DriverTripsPanel.tsx';
 import {
   CalendarNotificationsPanel,
   FleetExpansionPanel,
@@ -63,6 +65,7 @@ import {
 type AdminTab =
   | 'overview'
   | 'bookings'
+  | 'driver-trips'
   | 'quotes'
   | 'customers'
   | 'financials'
@@ -254,6 +257,7 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
   const navItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard; count?: number }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'bookings', label: 'Bookings', icon: FileText, count: kpis.pendingQuotes || undefined },
+    { id: 'driver-trips', label: 'Driver Trips', icon: Navigation, count: kpis.confirmedRes || undefined },
     { id: 'quotes', label: 'Quotes', icon: FileText },
     { id: 'customers', label: 'Customers', icon: Users },
     { id: 'financials', label: 'Financials', icon: CreditCard },
@@ -710,6 +714,8 @@ export function AdminDashboard({ onNavigate, onPublicDataChanged }: AdminDashboa
               onJumpToQuotes={() => setActiveTab('quotes')}
             />
           )}
+
+          {activeTab === 'driver-trips' && <DriverTripsPanel bookings={bookings} />}
 
           {activeTab === 'quotes' && (
             <QuotesPanel
