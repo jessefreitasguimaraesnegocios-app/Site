@@ -24,7 +24,12 @@ export function Footer({ settings, onNavigate }: FooterProps) {
             across Los Angeles, Beverly Hills, and Southern California.
           </p>
           <div className="space-y-1.5 text-sm">
-            <p className="text-white font-medium">{settings.phone}</p>
+            <a
+              href={`tel:${settings.phone.replace(/[^+\d]/g, '')}`}
+              className="block w-fit font-medium text-white hover:underline"
+            >
+              {settings.phone}
+            </a>
             <p className="text-neutral-400">{settings.dispatchEmail}</p>
             <p className="text-neutral-400">{settings.city}</p>
             <p className="text-xs text-neutral-500 pt-1">{settings.operatingHours}</p>

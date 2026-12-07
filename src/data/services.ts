@@ -395,7 +395,7 @@ export const LA_SERVICE_AREAS = [
 
 export const DEFAULT_COMPANY_SETTINGS: CompanySettings = {
   companyName: 'C&C Transportation',
-  phone: '(310) 555-0194',
+  phone: '+1 (424) 240-4576',
   dispatchEmail: 'dispatch@cctransportation-la.com',
   city: 'Los Angeles, California',
   serviceAreas: LA_SERVICE_AREAS,

@@ -104,7 +104,11 @@ export async function getPublicSettings(): Promise<CompanySettings> {
     if (!snap.exists()) {
       return DEFAULT_COMPANY_SETTINGS;
     }
-    return { ...DEFAULT_COMPANY_SETTINGS, ...(snap.data() as CompanySettings) };
+    const settings = { ...DEFAULT_COMPANY_SETTINGS, ...(snap.data() as CompanySettings) };
+    if (settings.phone === '(310) 555-0194') {
+      settings.phone = DEFAULT_COMPANY_SETTINGS.phone;
+    }
+    return settings;
   } catch {
     return DEFAULT_COMPANY_SETTINGS;
   }
