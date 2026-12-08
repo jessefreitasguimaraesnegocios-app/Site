@@ -1,3 +1,4 @@
+import { LiveTripLocation } from './pages/admin/LiveTripLocation.tsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { AlertTriangle, X } from 'lucide-react';
@@ -175,6 +176,9 @@ export default function App() {
       );
     }
   }, [pathname]);
+
+  const trackingToken = pathname.startsWith('/track-trip/') ? pathname.slice('/track-trip/'.length) : null;
+  if (trackingToken !== null) return <LiveTripLocation key={trackingToken} token={trackingToken} />;
 
   const isAdminRoute = pathname === '/admin';
   const isPublicQuoteRoute = pathname.startsWith('/quote/') && pathname.length > '/quote/'.length;

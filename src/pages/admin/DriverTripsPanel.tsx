@@ -1,6 +1,9 @@
-import { MessageSquare, Navigation } from 'lucide-react';
+import { useState } from 'react';
+import { Mail, MapPin, MessageSquare, Navigation } from 'lucide-react';
 import type { BookingRequest } from '../../types/index.ts';
 import { formatUSDate, formatUSTime } from '../../utils/format.ts';
+
+import { useLiveTripLocation } from './LiveTripLocation.tsx';
 
 interface Trip {
   id: string;
@@ -65,72 +68,103 @@ export function DriverTripsPanel({ bookings }: { bookings: BookingRequest[] }) {
     return statusOrder || (first.date + first.time).localeCompare(second.date + second.time);
   });
 
-  const smsSeparator = /iPad|iPhone|iPod/i.test(navigator.userAgent) ? '&' : '?';
+  const [selectedId, setSelectedId] = useState('');
+  const selected = trips.find((trip) => trip.id === selectedId) ?? trips.find((trip) => !trip.booking.isSampleData) ?? trips[0];
+  if (!selected) {
+    return <p className="border border-neutral-200 bg-white p-5">Confirmed and in-progress bookings will appear here.</p>;
+  }
 
   return (
-    <section className="space-y-4">
-      <p className="text-sm text-neutral-600">
-        Open directions on your phone or choose an update to open a prefilled text message. Tap Send in Messages to notify the passenger.
-      </p>
-      {trips.length === 0 && (
-        <p className="border border-neutral-200 bg-white p-5 text-sm text-neutral-600">
-          Confirmed and in-progress bookings will appear here.
-        </p>
-      )}
-      {trips.map(({ id, booking, date, time, pickup, dropoff, stops, returnTrip }) => {
-        const recipient = booking.isSampleData ? '' : smsRecipient(booking.phone ?? '');
-        const prefix = 'C&C Transportation: ';
-        const updates = [
-          { label: 'Driver on the way', body: 'Your driver is on the way to ' + pickup + '.' },
-          { label: 'Driver arrived', body: 'Your driver has arrived at ' + pickup + '.' },
-          { label: 'Ready to board', body: 'Your driver is ready for you. Please proceed to the vehicle at ' + pickup + '.' },
-          { label: 'Share drop-off', body: 'Your drop-off address is ' + dropoff + '.' },
-        ];
-        return (
-          <article key={id} className="space-y-4 border border-neutral-200 bg-white p-4 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 className="text-lg font-bold tracking-tight text-[#182a28]">{booking.fullName}</h3>
-                <p className="text-sm text-neutral-600">{formatUSDate(date)} · {formatUSTime(time)} Pacific</p>
-              </div>
-              <p className="dispatch-status text-xs font-semibold text-[#254541]">
-                {booking.referenceCode} · {booking.status === 'in_progress' ? 'In progress' : 'Confirmed'}
-                {returnTrip ? ' · Return trip' : booking.tripMode === 'round_trip' ? ' · Outbound' : ''}
-                {booking.isSampleData ? ' · Sample' : ''}
-              </p>
-            </div>
-            <dl className="dispatch-trip-route grid gap-3 text-sm sm:grid-cols-2">
-              <div><dt className="text-neutral-600">Pickup</dt><dd className="break-words text-[#182a28]">{pickup}</dd></div>
-              <div><dt className="text-neutral-600">Drop-off</dt><dd className="break-words text-[#182a28]">{dropoff}</dd></div>
-              {stops.length > 0 && <div className="sm:col-span-2"><dt className="text-neutral-600">Stops</dt><dd className="break-words text-[#182a28]">{stops.join(' → ')}</dd></div>}
-            </dl>
-            <div className="flex flex-wrap gap-2">
-              <a className={actionClass + ' dispatch-trip-navigation'} href={navigationUrl(pickup)} target="_blank" rel="noopener noreferrer">
-                <Navigation size={16} aria-hidden="true" /> Navigate to pickup
-              </a>
-              <a className={actionClass + ' dispatch-trip-navigation'} href={navigationUrl(dropoff, stops)} target="_blank" rel="noopener noreferrer">
-                <Navigation size={16} aria-hidden="true" /> Navigate to drop-off
-              </a>
-            </div>
-            <div className="space-y-2 border-t border-neutral-200 pt-3">
-              <p className="text-xs text-neutral-600">{recipient ? 'Text passenger · ' + booking.phone : booking.isSampleData ? 'Texts are disabled for sample bookings.' : 'A valid mobile number is needed to text the passenger.'}</p>
-              {recipient && (
-                <div className="flex flex-wrap gap-2">
-                  {updates.map(({ label, body }) => (
-                    <a
-                      key={label}
-                      className={actionClass + ' text-[#182a28]'}
-                      href={`sms:${recipient}${smsSeparator}body=${encodeURIComponent(prefix + body)}`}
-                    >
-                      <MessageSquare size={16} aria-hidden="true" /> {label}
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
-          </article>
-        );
-      })}
+    <section className="grid items-start gap-4 xl:grid-cols-[minmax(15rem,1fr)_minmax(0,2fr)]">
+      <div className="space-y-2" aria-label="Select a trip">
+        <h2 className="mb-3 text-lg font-bold">Ready to drive</h2>
+        {trips.map((trip) => (
+          <button key={trip.id} type="button" aria-pressed={selected.id === trip.id}
+            onClick={() => setSelectedId(trip.id)}
+            className="block w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-left hover:border-[#54816c] aria-pressed:bg-[#dce9c0]">
+            <span className="block break-words font-semibold">{trip.booking.fullName}</span>
+            <span className="block text-sm text-neutral-700">
+              {formatUSDate(trip.date)} · {formatUSTime(trip.time)} Pacific
+              {trip.returnTrip ? ' · Return' : ''}{trip.booking.isSampleData ? ' · Sample' : ''}
+            </span>
+          </button>
+        ))}
+      </div>
+      <TripConsole key={selected.id} trip={selected} />
     </section>
+  );
+}
+
+function TripConsole({ trip }: { trip: Trip }) {
+  const { booking, pickup, dropoff, stops } = trip;
+  const [step, setStep] = useState(0);
+  const tracking = useLiveTripLocation();
+  const recipient = smsRecipient(booking.phone ?? '');
+  const email = booking.email?.trim();
+  const smsSeparator = /iPad|iPhone|iPod/i.test(navigator.userAgent) ? '&' : '?';
+  const updates = [
+    { label: 'On the way', body: 'Your driver is on the way to ' + pickup + '.' },
+    { label: 'Driver arrived', body: 'Your driver has arrived at ' + pickup + '.' },
+    { label: 'Please board', body: 'Your driver is ready. Please proceed to the vehicle at ' + pickup + '.' },
+    { label: 'Drop-off address', body: 'Your drop-off address is ' + dropoff + '.' },
+  ];
+  const update = updates[step];
+  const message = 'C&C Transportation: ' + update.body +
+    (step === 0 && tracking.link ? '\n\nFollow your driver: ' + tracking.link : '');
+  const body = encodeURIComponent(message);
+  const canMessage = !booking.isSampleData && (step !== 0 || Boolean(tracking.link));
+
+  return (
+    <article className="min-w-0 space-y-5 border border-neutral-200 bg-white p-4 sm:p-6">
+      <header className="dispatch-feature space-y-2">
+        <p className="text-sm text-[#dbe8e1]">{booking.referenceCode} · {booking.status === 'in_progress' ? 'In progress' : 'Confirmed'}</p>
+        <h2 className="break-words text-2xl font-bold tracking-tight">{booking.fullName}</h2>
+        <p className="text-sm text-[#dbe8e1]">{formatUSDate(trip.date)} · {formatUSTime(trip.time)} Pacific</p>
+      </header>
+      <div className="space-y-3">
+        <h3 className="text-lg font-bold">Passenger updates</h3>
+        <div className="grid grid-cols-2 gap-2">
+          {updates.map(({ label }, index) => (
+            <button key={label} type="button" aria-pressed={step === index} onClick={() => setStep(index)}
+              className="min-h-11 rounded-xl border border-neutral-200 px-3 py-2 text-sm font-semibold aria-pressed:bg-[#dce9c0]">
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="whitespace-pre-wrap break-words rounded-xl bg-[#eef3eb] p-4 text-sm">{message}</p>
+        {step === 0 && !booking.isSampleData && !tracking.link && (
+          <button type="button" className="dispatch-primary" onClick={tracking.start} disabled={tracking.busy}>
+            <MapPin size={16} aria-hidden="true" /> {tracking.busy ? 'Getting location…' : 'Share live location'}
+          </button>
+        )}
+        {tracking.link && <button type="button" className={actionClass} onClick={tracking.stop}>Stop updating location</button>}
+        {tracking.status && <p role="status" className="text-sm text-neutral-600">{tracking.status}</p>}
+        {booking.isSampleData ? <p className="text-sm text-neutral-600">Passenger messages are disabled for sample trips.</p> : (
+          <>
+            {canMessage && (
+              <div className="flex flex-wrap gap-2">
+                {email && <a className={actionClass} href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('C&C Transportation — ' + update.label)}&body=${body}`}><Mail size={16} aria-hidden="true" /> Email</a>}
+                {recipient && <a className={actionClass} href={`sms:${recipient}${smsSeparator}body=${body}`}><MessageSquare size={16} aria-hidden="true" /> SMS</a>}
+                {recipient && <a className={actionClass} href={`https://wa.me/${recipient.slice(1)}?text=${body}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+                {!recipient && !email && <p className="text-sm text-neutral-600">This booking has no usable contact details.</p>}
+              </div>
+            )}
+            <p className="text-xs text-neutral-600">Choose a channel, then confirm Send in that app. Use WhatsApp if the passenger uses it.</p>
+          </>
+        )}
+      </div>
+      <div className="space-y-3 border-t border-neutral-200 pt-4">
+        <h3 className="text-lg font-bold">Trip directions</h3>
+        <dl className="dispatch-trip-route grid gap-3 text-sm sm:grid-cols-2">
+          <div><dt className="text-neutral-600">Pickup</dt><dd className="break-words">{pickup}</dd></div>
+          <div><dt className="text-neutral-600">Drop-off</dt><dd className="break-words">{dropoff}</dd></div>
+          {stops.length > 0 && <div className="sm:col-span-2"><dt className="text-neutral-600">Stops</dt><dd className="break-words">{stops.join(' → ')}</dd></div>}
+        </dl>
+        <div className="flex flex-wrap gap-2">
+          <a className={actionClass} href={navigationUrl(pickup)} target="_blank" rel="noopener noreferrer"><Navigation size={16} aria-hidden="true" /> Navigate to pickup</a>
+          <a className={actionClass} href={navigationUrl(dropoff, stops)} target="_blank" rel="noopener noreferrer"><Navigation size={16} aria-hidden="true" /> Navigate to drop-off</a>
+        </div>
+      </div>
+    </article>
   );
 }
